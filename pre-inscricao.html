@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pré-Inscrição de Jovens — XXI Encontro Segue-me 2027 | Paróquia São Judas Tadeu</title>
-  <link rel="stylesheet" href="./css/formularios.css?v=1" />
+  <link rel="stylesheet" href="./css/formularios.css?v=2" />
 </head>
 <body>
   <div id="barraDemoFichas" class="aviso-demo oculto">
@@ -42,7 +42,7 @@
     <!-- FORMULÁRIO DE PRÉ-INSCRIÇÃO (PASTA DE FICHAS) -->
     <section id="blocoFormFicha" class="cartao-form">
       <div style="background:#FFFDF7;border:1px solid var(--sgm-dourado);border-radius:12px;padding:12px 14px;margin-bottom:18px;font-size:0.86rem;color:var(--sgm-marrom-escuro);">
-        🙏 <strong>Movimento Segue-me • 2027:</strong> Preencha com atenção seu nome, idade, WhatsApp e a paróquia que você frequenta. Seus dados são tratados com total cuidado e sigilo pela Equipe Dirigente.
+        🙏 <strong>Movimento Segue-me • 2027:</strong> Preencha com atenção seu nome, idade, WhatsApp, endereço e a paróquia que você frequenta. Seus dados são tratados com total cuidado e sigilo pela Equipe Dirigente.
       </div>
 
       <form id="formPreInscricao">
@@ -57,10 +57,36 @@
             <input type="date" id="fichaNascimento" required />
             <small id="exibicaoIdadeCalculada" style="font-size:0.78rem;color:var(--sgm-marrom);font-weight:700;"></small>
           </div>
+
+          <!-- Campo principal de Telefone / WhatsApp com botão "+" para adicionar outro número -->
           <div class="campo">
             <label for="fichaTelefone">Telefone / WhatsApp (com DDD) *</label>
-            <input type="tel" id="fichaTelefone" required minlength="8" placeholder="Ex.: (61) 99999-0000" />
+            <div class="linha-input-acao">
+              <input type="tel" id="fichaTelefone" required minlength="8" placeholder="Ex.: (61) 99999-0000" />
+              <button
+                type="button"
+                id="btnAdicionarTelefone"
+                class="botao-icone-mais"
+                title="Adicionar mais um Telefone / WhatsApp"
+                aria-label="Adicionar mais um Telefone / WhatsApp"
+              >+</button>
+            </div>
           </div>
+        </div>
+
+        <!-- Container onde aparecem os campos extras de "Telefone / WhatsApp (com DDD) *" ao clicar no "+" -->
+        <div id="containerTelefonesExtras"></div>
+
+        <!-- Novo campo obrigatório de Endereço -->
+        <div class="campo">
+          <label for="fichaEndereco">Endereço Completo *</label>
+          <input
+            type="text"
+            id="fichaEndereco"
+            required
+            minlength="5"
+            placeholder="Ex.: QNA 15 Casa 10 - Taguatinga Norte"
+          />
         </div>
 
         <div class="campo">
@@ -82,8 +108,11 @@
     </section>
   </main>
 
-  <script src="./js/config-portal.js?v=1"></script>
+  <script src="./js/config-portal.js?v=2"></script>
   <script>
+    // Lista dinâmica para os campos extras adicionados ao clicar no botão "+"
+    let contadorTelefonesExtras = 0;
+
     function iniciarPreInscricao() {
       const temApi = (CONFIG_SGM.URL_API_PLANILHA || "").trim().startsWith("https://script.google.com/");
       if (!temApi) {
@@ -97,7 +126,36 @@
           idade !== "" ? `✓ Idade atual: ${idade} anos` : "";
       });
 
+      document.getElementById("btnAdicionarTelefone").addEventListener("click", adicionarCampoTelefoneExtra);
       document.getElementById("formPreInscricao").addEventListener("submit", enviarPreInscricao);
+    }
+
+    /**
+     * Insere um novo campo "Telefone / WhatsApp (com DDD) *" com botão "✕" caso queira remover
+     */
+    function adicionarCampoTelefoneExtra() {
+      contadorTelefonesExtras++;
+      const idBloco = "blocoTelExtra_" + contadorTelefonesExtras;
+      const idInput = "fichaTelefoneExtra_" + contadorTelefonesExtras;
+
+      const div = document.createElement("div");
+      div.className = "campo";
+      div.id = idBloco;
+      div.innerHTML = `
+        <label for="${idInput}">Telefone / WhatsApp (com DDD) *</label>
+        <div class="linha-input-acao">
+          <input type="tel" id="${idInput}" class="input-telefone-extra" required minlength="8" placeholder="Ex.: (61) 98888-0000" />
+          <button
+            type="button"
+            class="botao-icone-remover"
+            title="Remover este campo de telefone"
+            aria-label="Remover este campo de telefone"
+            onclick="document.getElementById('${idBloco}').remove()"
+          >✕</button>
+        </div>
+      `;
+      document.getElementById("containerTelefonesExtras").appendChild(div);
+      document.getElementById(idInput).focus();
     }
 
     async function enviarPreInscricao(e) {
@@ -109,9 +167,14 @@
       const dataNascimento = document.getElementById("fichaNascimento").value;
       const idade = CONFIG_SGM.calcularIdade(dataNascimento);
       const telefone = document.getElementById("fichaTelefone").value.trim();
+      const telefonesExtras = Array.from(document.querySelectorAll(".input-telefone-extra"))
+        .map((el) => el.value.trim())
+        .filter(Boolean);
+      const telefone2 = telefonesExtras.join(" / ");
+      const endereco = document.getElementById("fichaEndereco").value.trim();
       const paroquia = document.getElementById("fichaParoquia").value.trim();
 
-      if (!nome || !dataNascimento || !telefone || !paroquia) {
+      if (!nome || !dataNascimento || !telefone || !endereco || !paroquia) {
         caixaErro.textContent = "Por favor, preencha todos os campos obrigatórios.";
         caixaErro.classList.remove("oculto");
         return;
@@ -128,6 +191,8 @@
         dataNascimento,
         idade,
         telefone,
+        telefone2,
+        endereco,
         paroquia
       };
 

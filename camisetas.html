@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Solicitação de Camiseta Oficial — XXI SGM 2027 | Paróquia São Judas Tadeu</title>
-  <link rel="stylesheet" href="./css/formularios.css?v=1" />
+  <link rel="stylesheet" href="./css/formularios.css?v=2" />
 </head>
 <body>
   <div id="barraDemo" class="aviso-demo oculto">
@@ -17,7 +17,7 @@
     </div>
     <span class="selo-topo">PARÓQUIA SÃO JUDAS TADEU • TAGUATINGA</span>
     <h1>Solicitação da Camiseta Oficial — XXI SGM</h1>
-    <p>Padroeira: <strong>Nossa Senhora Aparecida</strong> • Modelo Oficial Escolhido pela ED (Tecido 100% Poliéster)</p>
+    <p>Padroeira: <strong>Nossa Senhora Aparecida</strong> • Modelo Oficial Escolhido pela ED (Tecido 100% Poliéster Anti Pilling)</p>
   </header>
 
   <main class="conteiner-form">
@@ -82,12 +82,16 @@
           </div>
         </div>
 
-        <!-- Lista dinâmica de camisetas do pedido (permite tamanhos e cores diferentes!) -->
-        <div style="margin:6px 0 8px;">
-          <label style="font-size:0.9rem;font-weight:800;color:var(--sgm-marrom-escuro);">
-            👕 Escolha a Cor, Modelagem e Tamanho de cada camiseta:
+        <!-- Cabeçalho da seleção de peças + Botão para abrir a Tabela Oficial de Medidas -->
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin:6px 0 10px;">
+          <label style="font-size:0.92rem;font-weight:800;color:var(--sgm-marrom-escuro);">
+            👕 Escolha a Cor e o Tamanho de cada camiseta:
           </label>
+          <button type="button" class="botao-medidas" onclick="abrirModalMedidas()">
+            📏 Ver Tabela de Medidas (PP ao EXG)
+          </button>
         </div>
+
         <div id="listaPecasContainer"></div>
 
         <button type="button" id="btnAddPeca" class="botao-adicionar-peca">
@@ -125,21 +129,74 @@
     </section>
   </main>
 
-  <!-- Modal simples de zoom -->
+  <!-- Modal simples de zoom das fotos -->
   <div id="modalFoto" class="modal-zoom oculto" onclick="this.classList.add('oculto')">
     <img id="imgAmpliada" src="" alt="Camiseta Ampliada" />
   </div>
 
-  <script src="./js/config-portal.js?v=1"></script>
+  <!-- Modal da Tabela Oficial de Medidas (Camiseta Transfer Anti Pilling: PP ao EXG) -->
+  <div id="modalMedidas" class="modal-zoom oculto" onclick="if(event.target.id==='modalMedidas') fecharModalMedidas()">
+    <div class="modal-medidas-caixa">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px;">
+        <h2 id="medidasTitulo" style="font-size:1.15rem;color:#111827;letter-spacing:0.02em;">
+          CAMISETA TRANSFER ANTI PILLING
+        </h2>
+        <button type="button" onclick="fecharModalMedidas()" style="background:#F3F4F6;border:none;border-radius:8px;padding:4px 10px;font-weight:800;cursor:pointer;">✕</button>
+      </div>
+      <p id="medidasInstrucao" style="font-size:0.86rem;color:#374151;font-weight:600;line-height:1.45;"></p>
+
+      <div class="tabela-medidas-wrap" id="conteinerTabelaMedidas"></div>
+
+      <p id="medidasAviso" style="font-size:0.83rem;color:#B91C1C;font-weight:800;text-align:center;margin-bottom:14px;"></p>
+
+      <button type="button" class="botao-enviar" style="padding:11px 16px;font-size:0.95rem;" onclick="fecharModalMedidas()">
+        Entendi, escolher meu tamanho
+      </button>
+    </div>
+  </div>
+
+  <script src="./js/config-portal.js?v=2"></script>
   <script>
-    // Lista das peças que a pessoa está pedindo neste mesmo formulário
+    // Lista das peças que a pessoa está pedindo neste mesmo formulário (corte único Tradicional PP ao EXG)
     let pecasDoPedido = [
-      { cor: CONFIG_SGM.CAMISETA_OFICIAL.cores[0], modelagem: "Tradicional (Unissex)", tamanho: "M" }
+      { cor: CONFIG_SGM.CAMISETA_OFICIAL.cores[0], tamanho: "M" }
     ];
 
     function ampliarFoto(src) {
       document.getElementById("imgAmpliada").src = src;
       document.getElementById("modalFoto").classList.remove("oculto");
+    }
+
+    function abrirModalMedidas() {
+      const tab = CONFIG_SGM.CAMISETA_OFICIAL.tabelaMedidas;
+      document.getElementById("medidasTitulo").textContent = tab.titulo;
+      document.getElementById("medidasInstrucao").textContent = tab.instrucao;
+      document.getElementById("medidasAviso").textContent = tab.avisoVariacao;
+
+      document.getElementById("conteinerTabelaMedidas").innerHTML = `
+        <table class="tabela-medidas-cm">
+          <thead>
+            <tr>
+              <th class="col-rotulo">TAMANHO<br />(CM)</th>
+              ${tab.colunas.map((col) => `<th>${col}</th>`).join("")}
+            </tr>
+          </thead>
+          <tbody>
+            ${tab.linhas.map((linha) => `
+              <tr>
+                <td class="rotulo-medida">${linha.medida}</td>
+                ${linha.valores.map((v) => `<td>${v}</td>`).join("")}
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+
+      document.getElementById("modalMedidas").classList.remove("oculto");
+    }
+
+    function fecharModalMedidas() {
+      document.getElementById("modalMedidas").classList.add("oculto");
     }
 
     function iniciarFormularioCamisetas() {
@@ -148,7 +205,7 @@
         document.getElementById("barraDemo").classList.remove("oculto");
       }
 
-      // Preenche lista de Equipes de Trabalho
+      // Preenche lista das 13 Equipes de Trabalho oficiais do Segue-me
       const selEquipe = document.getElementById("selectEquipe");
       selEquipe.innerHTML = `<option value="">Selecione sua equipe...</option>` +
         CONFIG_SGM.EQUIPES_TRABALHO.map((eq) => `<option value="${CONFIG_SGM.escaparHtml(eq)}">${CONFIG_SGM.escaparHtml(eq)}</option>`).join("");
@@ -156,7 +213,6 @@
       document.getElementById("btnAddPeca").addEventListener("click", () => {
         pecasDoPedido.push({
           cor: CONFIG_SGM.CAMISETA_OFICIAL.cores[1],
-          modelagem: "Tradicional (Unissex)",
           tamanho: "M"
         });
         desenharPecas();
@@ -170,21 +226,27 @@
 
     function desenharPecas() {
       const container = document.getElementById("listaPecasContainer");
+      const tamanhosDisponiveis = CONFIG_SGM.CAMISETA_OFICIAL.tamanhos;
+
       container.innerHTML = pecasDoPedido.map((peca, idx) => {
-        const tamanhosDisponiveis = CONFIG_SGM.CAMISETA_OFICIAL.modelagens[peca.modelagem] || ["P", "M", "G", "GG"];
         if (!tamanhosDisponiveis.includes(peca.tamanho)) {
-          peca.tamanho = tamanhosDisponiveis[1] || tamanhosDisponiveis[0];
+          peca.tamanho = "M";
         }
 
         return `
           <div class="peca-camiseta-card">
             <div class="peca-topo">
               <strong>👕 Camiseta #${idx + 1}</strong>
-              ${pecasDoPedido.length > 1
-                ? `<button type="button" class="botao-remover-peca" onclick="removerPeca(${idx})">✕ Remover</button>`
-                : ""}
+              <div style="display:flex;align-items:center;gap:8px;">
+                <button type="button" onclick="abrirModalMedidas()" style="background:transparent;border:none;color:var(--sgm-marrom);font-size:0.78rem;font-weight:800;text-decoration:underline;cursor:pointer;">
+                  📏 Ver medidas
+                </button>
+                ${pecasDoPedido.length > 1
+                  ? `<button type="button" class="botao-remover-peca" onclick="removerPeca(${idx})">✕ Remover</button>`
+                  : ""}
+              </div>
             </div>
-            <div class="grade-2-colunas" style="margin-bottom:8px;">
+            <div class="grade-2-colunas" style="margin-bottom:0;">
               <div class="campo" style="margin-bottom:0;">
                 <label>Cor *</label>
                 <select onchange="atualizarCampoPeca(${idx}, 'cor', this.value)">
@@ -194,21 +256,13 @@
                 </select>
               </div>
               <div class="campo" style="margin-bottom:0;">
-                <label>Modelagem *</label>
-                <select onchange="atualizarCampoPeca(${idx}, 'modelagem', this.value)">
-                  ${Object.keys(CONFIG_SGM.CAMISETA_OFICIAL.modelagens).map((mod) => `
-                    <option value="${CONFIG_SGM.escaparHtml(mod)}" ${peca.modelagem === mod ? "selected" : ""}>${CONFIG_SGM.escaparHtml(mod)}</option>
+                <label>Tamanho (PP ao EXG) *</label>
+                <select onchange="atualizarCampoPeca(${idx}, 'tamanho', this.value)">
+                  ${tamanhosDisponiveis.map((t) => `
+                    <option value="${t}" ${peca.tamanho === t ? "selected" : ""}>Tamanho ${t}</option>
                   `).join("")}
                 </select>
               </div>
-            </div>
-            <div class="campo" style="margin-bottom:0;">
-              <label>Tamanho *</label>
-              <select onchange="atualizarCampoPeca(${idx}, 'tamanho', this.value)">
-                ${tamanhosDisponiveis.map((t) => `
-                  <option value="${t}" ${peca.tamanho === t ? "selected" : ""}>Tamanho ${t}</option>
-                `).join("")}
-              </select>
             </div>
           </div>
         `;
@@ -219,11 +273,7 @@
 
     function atualizarCampoPeca(indice, campo, valor) {
       pecasDoPedido[indice][campo] = valor;
-      if (campo === "modelagem") {
-        desenharPecas();
-      } else {
-        atualizarResumoValores();
-      }
+      atualizarResumoValores();
     }
 
     function removerPeca(indice) {
@@ -301,7 +351,6 @@
               nome,
               telefone,
               cor: p.cor.startsWith("Branca") ? "Branca" : "Azul-Marinho",
-              modelagem: p.modelagem.startsWith("Baby") ? "Baby Look" : "Tradicional",
               tamanho: p.tamanho,
               formaPagamento,
               valorUnitario: calc.unitario,
@@ -322,7 +371,7 @@
           <div><strong>Pagamento escolhido:</strong> ${CONFIG_SGM.escaparHtml(formaPagamento)}</div>
           <div style="margin:8px 0;"><strong>Peças solicitadas (${pecasDoPedido.length}):</strong>
             <ul style="margin-left:18px;margin-top:4px;">
-              ${pecasDoPedido.map((p) => `<li>${CONFIG_SGM.escaparHtml(p.cor)} • ${CONFIG_SGM.escaparHtml(p.modelagem)} • Tam. <strong>${CONFIG_SGM.escaparHtml(p.tamanho)}</strong> (${CONFIG_SGM.moeda(calc.unitario)})</li>`).join("")}
+              ${pecasDoPedido.map((p) => `<li>${CONFIG_SGM.escaparHtml(p.cor)} • Tam. <strong>${CONFIG_SGM.escaparHtml(p.tamanho)}</strong> (${CONFIG_SGM.moeda(calc.unitario)})</li>`).join("")}
             </ul>
           </div>
           <div style="font-size:1.05rem;color:var(--sgm-marrom-escuro);"><strong>Total do Pedido: ${CONFIG_SGM.moeda(calc.total)}</strong></div>

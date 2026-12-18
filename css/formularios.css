@@ -376,3 +376,133 @@ body {
   border-radius: 12px;
   background: var(--mariano-azul);
 }
+
+/* Botão e Modal da Tabela de Medidas das Camisetas */
+.botao-medidas {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--sgm-bege);
+  color: var(--sgm-marrom-escuro);
+  border: 1.5px solid var(--sgm-marrom);
+  border-radius: 9px;
+  padding: 7px 13px;
+  font-size: 0.83rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.botao-medidas:hover {
+  background: var(--sgm-dourado);
+  border-color: var(--sgm-marrom-escuro);
+}
+
+.modal-medidas-caixa {
+  background: var(--branco);
+  color: var(--texto);
+  max-width: 680px;
+  width: 100%;
+  border-radius: 16px;
+  padding: 22px 20px;
+  border-top: 6px solid var(--sgm-dourado);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.tabela-medidas-wrap {
+  overflow-x: auto;
+  margin: 14px 0 12px;
+}
+
+.tabela-medidas-cm {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 3px;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.tabela-medidas-cm th {
+  background: #F3F4F6;
+  color: #111827;
+  font-weight: 800;
+  padding: 10px 8px;
+  border-radius: 4px;
+}
+
+.tabela-medidas-cm th.col-rotulo {
+  background: #D9D9D9;
+  font-size: 0.72rem;
+  line-height: 1.2;
+}
+
+.tabela-medidas-cm td {
+  background: #D9D9D9;
+  color: #1F2937;
+  font-weight: 800;
+  padding: 11px 8px;
+  border-radius: 4px;
+}
+
+.tabela-medidas-cm tr:nth-child(even) td {
+  background: #E5E7EB;
+}
+
+.tabela-medidas-cm td.rotulo-medida {
+  background: #F9FAFB;
+  color: #374151;
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-align: right;
+  padding-right: 10px;
+}
+
+/* Linha com botão "+" ao lado do campo de Telefone / WhatsApp */
+.linha-input-acao {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.linha-input-acao input {
+  flex: 1;
+  min-width: 0;
+}
+
+.botao-icone-mais {
+  width: 46px;
+  flex-shrink: 0;
+  border: 1.5px solid var(--sgm-marrom);
+  background: var(--sgm-dourado);
+  color: var(--sgm-marrom-escuro);
+  border-radius: 10px;
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease;
+}
+
+.botao-icone-mais:hover {
+  background: var(--sgm-dourado-escuro);
+}
+
+.botao-icone-remover {
+  width: 46px;
+  flex-shrink: 0;
+  border: 1.5px solid #FCA5A5;
+  background: #FEE2E2;
+  color: var(--erro);
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}

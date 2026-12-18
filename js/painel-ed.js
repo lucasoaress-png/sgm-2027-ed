@@ -314,7 +314,6 @@ function normalizarBooleano(v) {
 
 function normalizarItemCamiseta(item) {
   const corTexto = String(item.cor || "Branca");
-  const modTexto = String(item.modelagem || "Tradicional");
   return {
     id: String(item.id || "cam-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6)),
     pedidoGrupoId: String(item.pedidoGrupoId || ""),
@@ -323,7 +322,6 @@ function normalizarItemCamiseta(item) {
     nome: String(item.nome || ""),
     telefone: String(item.telefone || ""),
     cor: corTexto.toLowerCase().includes("marinho") ? "Azul-Marinho" : "Branca",
-    modelagem: modTexto.toLowerCase().includes("baby") ? "Baby Look" : "Tradicional",
     tamanho: String(item.tamanho || "M").toUpperCase(),
     formaPagamento: String(item.formaPagamento || "PIX"),
     valorUnitario: Number(item.valorUnitario) || 35,
@@ -343,6 +341,8 @@ function normalizarPreInscricao(item) {
     dataNascimento: dataNasc,
     idade: idadeCalc !== "" ? idadeCalc : (item.idade ?? ""),
     telefone: String(item.telefone || ""),
+    telefone2: String(item.telefone2 || ""),
+    endereco: String(item.endereco || ""),
     paroquia: String(item.paroquia || ""),
     statusContato: String(item.statusContato || "aguardando_contato"),
     observacoes: String(item.observacoes || "")
@@ -567,7 +567,7 @@ function htmlInicioSGM() {
           <div>
             <span class="etiqueta etiqueta-info">📋 Captação de Encontristas</span>
             <h3 style="margin-top:4px;">Formulário de Pré-Inscrição (Pasta de Fichas)</h3>
-            <p>Coleta Nome, Nascimento/Idade, Telefone e Paróquia para posterior preenchimento da Ficha Oficial.</p>
+            <p>Coleta Nome, Nascimento/Idade, Telefone(s), Endereço e Paróquia para posterior preenchimento da Ficha Oficial.</p>
           </div>
           <button type="button" class="botao botao-primario botao-pequeno" onclick="selecionarSubmodulo('fic_pre_inscricao')">
             Ver Pré-Inscritos →
@@ -864,12 +864,10 @@ function htmlFinancasCamisetas() {
     ? todos.filter((p) => !p.pedidoMalharia)
     : todos;
 
-  const tamanhosOrdem = ["PP", "P", "M", "G", "GG", "XG"];
+  const tamanhosOrdem = CONFIG_SGM.CAMISETA_OFICIAL.tamanhos;
   const linhasGrade = [
-    { rotulo: "Branca • Tradicional (Unissex)", cor: "Branca", mod: "Tradicional" },
-    { rotulo: "Branca • Baby Look", cor: "Branca", mod: "Baby Look" },
-    { rotulo: "Azul-Marinho • Tradicional (Unissex)", cor: "Azul-Marinho", mod: "Tradicional" },
-    { rotulo: "Azul-Marinho • Baby Look", cor: "Azul-Marinho", mod: "Baby Look" }
+    { rotulo: "⚪ Branca (Estampa Azul-Marinho)", cor: "Branca" },
+    { rotulo: "🔵 Azul-Marinho (Estampa Branca)", cor: "Azul-Marinho" }
   ];
 
   // Resumo agrupado por Equipe de Trabalho para encaminhar aos coordenadores
@@ -964,10 +962,13 @@ function htmlFinancasCamisetas() {
     <div class="cartao">
       <div class="cabecalho-secao">
         <div>
-          <h3>🏭 Quantitativo Exato para Pedido na Malharia</h3>
-          <p>Grade somada automaticamente por Cor, Modelagem e Tamanho (evita erros de contagem manual).</p>
+          <h3>🏭 Quantitativo Exato para Pedido na Malharia (PP ao EXG)</h3>
+          <p>Grade somada automaticamente por Cor e Tamanho (Camiseta Transfer Anti Pilling — 100% Poliéster).</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="botao botao-contorno botao-pequeno" onclick="abrirModalTabelaMedidasED()">
+            📏 Ver Tabela de Medidas
+          </button>
           <select onchange="alterarModoQuantitativoMalharia(this.value)" style="padding:7px 10px;border-radius:8px;border:1px solid var(--borda);font-weight:700;">
             <option value="todos" ${ESTADO_PORTAL.modoQuantitativoMalharia === "todos" ? "selected" : ""}>Ver Todas as Peças (${totalPecas})</option>
             <option value="nao_pedidos" ${ESTADO_PORTAL.modoQuantitativoMalharia === "nao_pedidos" ? "selected" : ""}>Ver Apenas AINDA NÃO PEDIDAS (${totalPecas - qtdPedidasMalharia})</option>
@@ -982,7 +983,7 @@ function htmlFinancasCamisetas() {
         <table class="tabela-ed">
           <thead>
             <tr>
-              <th>Cor & Modelagem</th>
+              <th>Cor da Camiseta</th>
               ${tamanhosOrdem.map((t) => `<th style="text-align:center;">${t}</th>`).join("")}
               <th style="text-align:center;">Total</th>
             </tr>
@@ -991,10 +992,8 @@ function htmlFinancasCamisetas() {
             ${linhasGrade.map((linha) => {
               let somaLinha = 0;
               const colunas = tamanhosOrdem.map((tam) => {
-                const permitido = (CONFIG_SGM.CAMISETA_OFICIAL.modelagens[linha.mod === "Baby Look" ? "Baby Look" : "Tradicional (Unissex)"] || []).includes(tam);
-                const qtd = baseMalharia.filter((p) => p.cor === linha.cor && p.modelagem === linha.mod && p.tamanho === tam).length;
+                const qtd = baseMalharia.filter((p) => p.cor === linha.cor && p.tamanho === tam).length;
                 somaLinha += qtd;
-                if (!permitido && qtd === 0) return `<td style="text-align:center;color:#ccc;">—</td>`;
                 return `<td style="text-align:center;font-weight:${qtd > 0 ? "800" : "400"};color:${qtd > 0 ? "var(--sgm-marrom-escuro)" : "#aaa"};">${qtd}</td>`;
               }).join("");
               return `
@@ -1110,7 +1109,7 @@ function htmlFinancasCamisetas() {
             <tr>
               <th>Equipe</th>
               <th>Nome & Contato</th>
-              <th>Cor / Modelagem / Tam.</th>
+              <th>Cor & Tamanho</th>
               <th>Pagamento & Valor</th>
               <th>1. Pedido?</th>
               <th>2. Pago?</th>
@@ -1122,7 +1121,7 @@ function htmlFinancasCamisetas() {
             ${filtrados.length === 0
               ? `<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--texto-suave);">Nenhuma solicitação encontrada para este filtro.</td></tr>`
               : filtrados.map((p) => {
-                  const linkZap = gerarLinkWhatsApp(p.telefone, `Olá, ${p.nome}! Tudo bem? Aqui é da Pasta de Finanças do XXI SGM sobre sua camiseta (${p.cor} - ${p.modelagem} ${p.tamanho}, valor ${CONFIG_SGM.moeda(p.valorUnitario)}).`);
+                  const linkZap = gerarLinkWhatsApp(p.telefone, `Olá, ${p.nome}! Tudo bem? Aqui é da Pasta de Finanças do XXI SGM sobre sua camiseta (${p.cor} - Tam. ${p.tamanho}, valor ${CONFIG_SGM.moeda(p.valorUnitario)}).`);
                   return `
                     <tr>
                       <td><span class="etiqueta etiqueta-bege">${esc(p.equipe)}</span></td>
@@ -1138,7 +1137,7 @@ function htmlFinancasCamisetas() {
                       </td>
                       <td>
                         <strong>${p.cor === "Azul-Marinho" ? "🔵 Azul-Marinho" : "⚪ Branca"}</strong>
-                        <div style="font-size:0.78rem;color:var(--texto-suave);">${esc(p.modelagem)} • Tam. <strong>${esc(p.tamanho)}</strong></div>
+                        <div style="font-size:0.78rem;color:var(--texto-suave);">Tamanho <strong>${esc(p.tamanho)}</strong></div>
                       </td>
                       <td>
                         <strong>${CONFIG_SGM.moeda(p.valorUnitario)}</strong>
@@ -1252,6 +1251,32 @@ async function marcarLoteComoPedidoMalharia() {
   }
 }
 
+function abrirModalTabelaMedidasED() {
+  const tab = CONFIG_SGM.CAMISETA_OFICIAL.tabelaMedidas;
+  abrirModalED(`📏 ${tab.titulo}`, `
+    <p style="font-size:0.86rem;color:var(--texto-suave);margin-bottom:12px;">${CONFIG_SGM.escaparHtml(tab.instrucao)}</p>
+    <div class="tabela-wrap" style="margin-bottom:12px;">
+      <table class="tabela-ed" style="text-align:center;">
+        <thead>
+          <tr>
+            <th style="text-align:center;">TAMANHO (CM)</th>
+            ${tab.colunas.map((c) => `<th style="text-align:center;">${c}</th>`).join("")}
+          </tr>
+        </thead>
+        <tbody>
+          ${tab.linhas.map((l) => `
+            <tr>
+              <td><strong>${l.medida}</strong></td>
+              ${l.valores.map((v) => `<td><strong>${v}</strong></td>`).join("")}
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:0.82rem;color:var(--perigo);font-weight:700;text-align:center;">${CONFIG_SGM.escaparHtml(tab.avisoVariacao)}</p>
+  `);
+}
+
 function copiarPedidoParaMalharia() {
   const base = ESTADO_PORTAL.modoQuantitativoMalharia === "nao_pedidos"
     ? ESTADO_PORTAL.pedidosCamisetas.filter((p) => !p.pedidoMalharia)
@@ -1262,15 +1287,13 @@ function copiarPedidoParaMalharia() {
     return;
   }
 
-  const tamanhos = ["PP", "P", "M", "G", "GG", "XG"];
+  const tamanhos = CONFIG_SGM.CAMISETA_OFICIAL.tamanhos;
   const grupos = [
-    { titulo: "BRANCA (Estampa Azul-Marinho) — Tradicional Unissex", cor: "Branca", mod: "Tradicional" },
-    { titulo: "BRANCA (Estampa Azul-Marinho) — Baby Look", cor: "Branca", mod: "Baby Look" },
-    { titulo: "AZUL-MARINHO (Estampa Branca) — Tradicional Unissex", cor: "Azul-Marinho", mod: "Tradicional" },
-    { titulo: "AZUL-MARINHO (Estampa Branca) — Baby Look", cor: "Azul-Marinho", mod: "Baby Look" }
+    { titulo: "BRANCA (Estampa Azul-Marinho)", cor: "Branca" },
+    { titulo: "AZUL-MARINHO (Estampa Branca)", cor: "Azul-Marinho" }
   ];
 
-  let texto = `🏭 *PEDIDO PARA MALHARIA — CAMISETA XXI SGM (100% Poliéster)*\n`;
+  let texto = `🏭 *PEDIDO PARA MALHARIA — CAMISETA XXI SGM (100% Poliéster Anti Pilling)*\n`;
   texto += `Paróquia São Judas Tadeu - Taguatinga\n`;
   texto += `Filtro: ${ESTADO_PORTAL.modoQuantitativoMalharia === "nao_pedidos" ? "Lote de peças ainda não pedidas" : "Total geral"}\n\n`;
 
@@ -1278,7 +1301,7 @@ function copiarPedidoParaMalharia() {
     const partes = [];
     let subtotal = 0;
     tamanhos.forEach((t) => {
-      const q = base.filter((p) => p.cor === g.cor && p.modelagem === g.mod && p.tamanho === t).length;
+      const q = base.filter((p) => p.cor === g.cor && p.tamanho === t).length;
       if (q > 0) {
         partes.push(`${t}: ${q}`);
         subtotal += q;
@@ -1306,7 +1329,7 @@ function copiarRelatorioEquipeWhatsApp(equipe) {
   itens.forEach((p, i) => {
     const statusPago = p.pago ? "Pago ✅" : "Pgto Pendente ⏳";
     const statusEntrega = p.entregue ? "Entregue 👕" : "A entregar";
-    txt += `${i + 1}. *${p.nome}* — ${p.cor} | ${p.modelagem} *${p.tamanho}* (${CONFIG_SGM.moeda(p.valorUnitario)} - ${p.formaPagamento}) • _${statusPago} | ${statusEntrega}_\n`;
+    txt += `${i + 1}. *${p.nome}* — ${p.cor} • Tam. *${p.tamanho}* (${CONFIG_SGM.moeda(p.valorUnitario)} - ${p.formaPagamento}) • _${statusPago} | ${statusEntrega}_\n`;
   });
 
   copiarTextoAreaTransferencia(txt, `📲 Lista da equipe "${equipe}" copiada para o WhatsApp!`);
@@ -1357,9 +1380,9 @@ function abrirModalNovoPedidoManual() {
             </select>
           </div>
           <div class="campo-ed">
-            <label>Modelagem & Tamanho</label>
-            <select id="manModTam1">
-              ${gerarOpcoesModelagemTamanho()}
+            <label>Tamanho (PP ao EXG)</label>
+            <select id="manTam1">
+              ${gerarOpcoesTamanho("M")}
             </select>
           </div>
         </div>
@@ -1376,9 +1399,9 @@ function abrirModalNovoPedidoManual() {
             </select>
           </div>
           <div class="campo-ed">
-            <label>Modelagem & Tamanho</label>
-            <select id="manModTam2">
-              ${gerarOpcoesModelagemTamanho()}
+            <label>Tamanho (PP ao EXG)</label>
+            <select id="manTam2">
+              ${gerarOpcoesTamanho("M")}
             </select>
           </div>
         </div>
@@ -1396,17 +1419,10 @@ function abrirModalNovoPedidoManual() {
   document.getElementById("formManualCamiseta").addEventListener("submit", salvarPedidoManualCamiseta);
 }
 
-function gerarOpcoesModelagemTamanho(selecionado) {
-  const opcoes = [];
-  ["PP", "P", "M", "G", "GG", "XG"].forEach((t) => {
-    const val = `Tradicional|${t}`;
-    opcoes.push(`<option value="${val}" ${selecionado === val || (!selecionado && val === "Tradicional|M") ? "selected" : ""}>Tradicional • ${t}</option>`);
-  });
-  ["P", "M", "G", "GG"].forEach((t) => {
-    const val = `Baby Look|${t}`;
-    opcoes.push(`<option value="${val}" ${selecionado === val ? "selected" : ""}>Baby Look • ${t}</option>`);
-  });
-  return opcoes.join("");
+function gerarOpcoesTamanho(selecionado) {
+  return CONFIG_SGM.CAMISETA_OFICIAL.tamanhos
+    .map((t) => `<option value="${t}" ${(selecionado || "M") === t ? "selected" : ""}>Tamanho ${t}</option>`)
+    .join("");
 }
 
 function atualizarPreviaManualCamiseta() {
@@ -1429,14 +1445,13 @@ async function salvarPedidoManualCamiseta(e) {
   const grupoId = "ped-" + Date.now();
 
   const pecasEscolhidas = [
-    { cor: document.getElementById("manCor1").value, modTam: document.getElementById("manModTam1").value }
+    { cor: document.getElementById("manCor1").value, tamanho: document.getElementById("manTam1").value }
   ];
   if (qtd >= 2) {
-    pecasEscolhidas.push({ cor: document.getElementById("manCor2").value, modTam: document.getElementById("manModTam2").value });
+    pecasEscolhidas.push({ cor: document.getElementById("manCor2").value, tamanho: document.getElementById("manTam2").value });
   }
 
   const novosItens = pecasEscolhidas.map((p, idx) => {
-    const [modelagem, tamanho] = p.modTam.split("|");
     return normalizarItemCamiseta({
       id: `${grupoId}-${idx + 1}`,
       pedidoGrupoId: grupoId,
@@ -1445,8 +1460,7 @@ async function salvarPedidoManualCamiseta(e) {
       nome,
       telefone,
       cor: p.cor,
-      modelagem,
-      tamanho,
+      tamanho: p.tamanho,
       formaPagamento,
       valorUnitario: calc.unitario,
       pedidoMalharia: false,
@@ -1510,9 +1524,9 @@ function abrirModalEditarCamiseta(id) {
         </select>
       </div>
       <div class="campo-ed">
-        <label>Modelagem & Tamanho</label>
-        <select id="edCamModTam">
-          ${gerarOpcoesModelagemTamanho(`${item.modelagem}|${item.tamanho}`)}
+        <label>Tamanho (PP ao EXG)</label>
+        <select id="edCamTam">
+          ${gerarOpcoesTamanho(item.tamanho)}
         </select>
       </div>
       <div class="campo-ed">
@@ -1538,13 +1552,11 @@ function abrirModalEditarCamiseta(id) {
 
   document.getElementById("formEditarCamiseta").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const [mod, tam] = document.getElementById("edCamModTam").value.split("|");
     item.equipe = document.getElementById("edCamEquipe").value;
     item.nome = document.getElementById("edCamNome").value.trim();
     item.telefone = document.getElementById("edCamTel").value.trim();
     item.cor = document.getElementById("edCamCor").value;
-    item.modelagem = mod;
-    item.tamanho = tam;
+    item.tamanho = document.getElementById("edCamTam").value;
     item.formaPagamento = document.getElementById("edCamPag").value;
     item.valorUnitario = Number(document.getElementById("edCamValor").value) || 35;
 
@@ -1965,7 +1977,11 @@ function htmlFichasPreInscricao() {
     if (f.status !== "TODOS" && p.statusContato !== f.status) return false;
     if (f.busca) {
       const t = f.busca.toLowerCase();
-      if (!p.nome.toLowerCase().includes(t) && !p.paroquia.toLowerCase().includes(t)) return false;
+      if (
+        !p.nome.toLowerCase().includes(t) &&
+        !p.paroquia.toLowerCase().includes(t) &&
+        !(p.endereco || "").toLowerCase().includes(t)
+      ) return false;
     }
     return true;
   });
@@ -1975,7 +1991,7 @@ function htmlFichasPreInscricao() {
       <div>
         <strong style="color:var(--sgm-marrom-escuro);">📝 Formulário Público de Pré-Inscrição — Pasta de Fichas</strong>
         <div style="font-size:0.81rem;color:var(--texto-suave);">
-          Os jovens preenchem Nome, Nascimento/Idade, Telefone e Paróquia que frequentam para a equipe entrar em contato e preencher a Ficha Oficial.
+          Os jovens preenchem Nome, Nascimento/Idade, Telefone(s), Endereço e Paróquia para a equipe entrar em contato e preencher a Ficha Oficial.
         </div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -2037,7 +2053,7 @@ function htmlFichasPreInscricao() {
 
         <input
           type="search"
-          placeholder="Buscar por nome do jovem ou paróquia..."
+          placeholder="Buscar por nome, endereço/quadra ou paróquia..."
           value="${esc(f.busca)}"
           oninput="atualizarFiltroFichas('busca', this.value)"
           style="padding:8px 12px;border-radius:8px;border:1px solid var(--borda);flex:1;min-width:200px;"
@@ -2051,7 +2067,8 @@ function htmlFichasPreInscricao() {
               <th>Data</th>
               <th>Nome do(a) Jovem</th>
               <th>Idade / Nascimento</th>
-              <th>Telefone / WhatsApp</th>
+              <th>Telefone(s) / WhatsApp</th>
+              <th>Endereço</th>
               <th>Paróquia que Frequenta</th>
               <th>Status da Ficha Oficial</th>
               <th>Observações da Equipe</th>
@@ -2060,10 +2077,10 @@ function htmlFichasPreInscricao() {
           </thead>
           <tbody>
             ${filtradas.length === 0
-              ? `<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--texto-suave);">Nenhuma pré-inscrição recebida neste filtro ainda.</td></tr>`
+              ? `<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--texto-suave);">Nenhuma pré-inscrição recebida neste filtro ainda.</td></tr>`
               : filtradas.map((p) => {
                   const msgZap = `Olá, ${p.nome}! Paz e Bem! Tudo bem? Somos da Equipe de Fichas do Movimento Segue-me da Paróquia São Judas Tadeu (Taguatinga). Recebemos sua pré-inscrição para o XXI Encontro e gostaríamos de combinar com você o preenchimento da sua Ficha Oficial!`;
-                  const linkZap = gerarLinkWhatsApp(p.telefone, msgZap);
+                  const listaTelefones = [p.telefone, ...(p.telefone2 ? p.telefone2.split(" / ") : [])].map((t) => t.trim()).filter(Boolean);
                   return `
                     <tr>
                       <td style="font-size:0.78rem;color:var(--texto-suave);">${esc(p.dataHora)}</td>
@@ -2073,12 +2090,20 @@ function htmlFichasPreInscricao() {
                         ${p.dataNascimento ? `<div style="font-size:0.76rem;color:var(--texto-suave);">${formatarDataBR(p.dataNascimento)}</div>` : ""}
                       </td>
                       <td class="dado-sigiloso">
-                        <div>${esc(p.telefone)}</div>
-                        ${linkZap
-                          ? `<a href="${linkZap}" target="_blank" class="botao botao-whatsapp botao-pequeno" style="margin-top:4px;">💬 Chamar no WhatsApp</a>`
-                          : ""
-                        }
+                        ${listaTelefones.map((tel, idxTel) => {
+                          const linkZap = gerarLinkWhatsApp(tel, msgZap);
+                          return `
+                            <div style="${idxTel > 0 ? "margin-top:6px;padding-top:6px;border-top:1px dashed var(--borda);" : ""}">
+                              <div>${esc(tel)}</div>
+                              ${linkZap
+                                ? `<a href="${linkZap}" target="_blank" class="botao botao-whatsapp botao-pequeno" style="margin-top:3px;">💬 WhatsApp${listaTelefones.length > 1 ? " " + (idxTel + 1) : ""}</a>`
+                                : ""
+                              }
+                            </div>
+                          `;
+                        }).join("")}
                       </td>
+                      <td class="dado-sigiloso" style="font-size:0.83rem;">${esc(p.endereco || "—")}</td>
                       <td>${esc(p.paroquia)}</td>
                       <td>
                         <select onchange="alterarStatusPreInscricao('${esc(p.id)}', this.value)" style="padding:6px 8px;border-radius:8px;border:1px solid var(--borda);font-weight:700;font-size:0.8rem;">
@@ -2179,8 +2204,19 @@ function abrirModalPreInscricaoManual() {
         <input type="date" id="manFicNasc" />
       </div>
       <div class="campo-ed">
-        <label>Telefone / WhatsApp *</label>
-        <input type="tel" id="manFicTel" required placeholder="(61) 99999-9999" />
+        <label>Telefone / WhatsApp (com DDD) *</label>
+        <div style="display:flex;gap:6px;">
+          <input type="tel" id="manFicTel" required placeholder="(61) 99999-9999" style="flex:1;" />
+          <button type="button" class="botao botao-dourado botao-pequeno" title="Adicionar outro Telefone / WhatsApp" onclick="document.getElementById('blocoManFicTel2').classList.remove('oculto')">+</button>
+        </div>
+      </div>
+      <div id="blocoManFicTel2" class="campo-ed total oculto">
+        <label>Telefone / WhatsApp (com DDD)</label>
+        <input type="tel" id="manFicTel2" placeholder="(61) 98888-8888" />
+      </div>
+      <div class="campo-ed total">
+        <label>Endereço Completo *</label>
+        <input type="text" id="manFicEndereco" required placeholder="Ex.: QNA 15 Casa 10 - Taguatinga Norte" />
       </div>
       <div class="campo-ed total">
         <label>Paróquia que Frequenta *</label>
@@ -2206,6 +2242,8 @@ function abrirModalPreInscricaoManual() {
       dataNascimento,
       idade: CONFIG_SGM.calcularIdade(dataNascimento),
       telefone: document.getElementById("manFicTel").value.trim(),
+      telefone2: document.getElementById("manFicTel2").value.trim(),
+      endereco: document.getElementById("manFicEndereco").value.trim(),
       paroquia: document.getElementById("manFicParoquia").value.trim(),
       statusContato: "aguardando_contato",
       observacoes: document.getElementById("manFicObs").value.trim()
@@ -2258,7 +2296,9 @@ function copiarListaFichasWhatsApp() {
     const st = p.statusContato === "ficha_preenchida" ? "✅ Ficha Oficial OK"
       : p.statusContato === "em_contato" ? "📞 Em Contato"
       : "⏳ Aguardando Contato";
-    txt += `${i + 1}. *${p.nome}* ${p.idade !== "" ? `(${p.idade} anos)` : ""} — Tel: ${p.telefone} • ${p.paroquia} [${st}]\n`;
+    const tels = [p.telefone, p.telefone2].filter(Boolean).join(" / ");
+    const endTxt = p.endereco ? ` • End: ${p.endereco}` : "";
+    txt += `${i + 1}. *${p.nome}* ${p.idade !== "" ? `(${p.idade} anos)` : ""} — Tel: ${tels}${endTxt} • ${p.paroquia} [${st}]\n`;
   });
   copiarTextoAreaTransferencia(txt, "📋 Lista de pré-inscritos copiada!");
 }

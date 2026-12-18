@@ -20,41 +20,45 @@ const CONFIG_SGM = {
   PADROEIRA: "Nossa Senhora Aparecida",
 
   // Camiseta Oficial Vencedora (Modelo 6 — Milagre dos Pescadores)
+  // Apenas corte Tradicional (PP ao EXG), conforme Tabela Oficial Transfer Anti Pilling
   CAMISETA_OFICIAL: {
     nome: "Camiseta Oficial XXI SGM — Milagre dos Pescadores (Nossa Senhora Aparecida)",
-    tecido: "100% Poliéster",
+    tecido: "100% Poliéster (Transfer Anti Pilling)",
     imgBranca: "./assets/imagens/camiseta-oficial-branca.jpg",
     imgMarinho: "./assets/imagens/camiseta-oficial-marinho.jpg",
     cores: [
       "Branca (Estampa Azul-Marinho)",
       "Azul-Marinho (Estampa Branca)"
     ],
-    modelagens: {
-      "Tradicional (Unissex)": ["PP", "P", "M", "G", "GG", "XG"],
-      "Baby Look": ["P", "M", "G", "GG"]
+    tamanhos: ["PP", "P", "M", "G", "GG", "XG", "EXG"],
+    tabelaMedidas: {
+      titulo: "CAMISETA TRANSFER ANTI PILLING",
+      instrucao: "Use uma fita métrica para tirar as medidas do seu corpo. Use sempre como referência a maior circunferência que encontrar. Então, encontre seu tamanho ideal com a tabela abaixo:",
+      avisoVariacao: "As medidas citadas na tabela podem variar de tamanho de 2cm para menos ou para mais.",
+      colunas: ["PP", "P", "M", "G", "GG", "XG", "EXG"],
+      linhas: [
+        { medida: "ALTURA", valores: [66, 69, 71, 73, 76, 78, 83] },
+        { medida: "TÓRAX", valores: [46, 48, 52, 55, 59, 62, 67] },
+        { medida: "QUADRIL", valores: [46, 48, 52, 55, 59, 62, 67] }
+      ]
     }
   },
 
-  // Lista oficial de Equipes de Trabalho do Encontro (padrão DNS / Arquidiocese de Brasília)
+  // Lista oficial das 13 Equipes de Trabalho definidas pela ED para o XXI Encontro
   EQUIPES_TRABALHO: [
     "Equipe Dirigente (ED)",
     "Executiva — Comando",
     "Executiva — Espiritualizadores",
-    "Pós-Encontro",
-    "Bandinha / Canto",
-    "Boa Vontade",
-    "Círculos (Tios e Jovens)",
-    "Compras",
+    "Canto",
+    "Círculo",
+    "Prover",
     "Cozinha",
     "Liturgia e Vigília",
-    "Limpeza / Ordem",
-    "Mini-Mercado / Lanchonete",
-    "Recepção / Palestras",
+    "Faxina",
+    "Mini-Mercado",
     "Sala",
-    "Secretaria",
-    "Som e Iluminação",
-    "Trânsito / Estacionamento",
-    "Outra Equipe"
+    "Gráfica",
+    "Estacionamento"
   ],
 
   /**
