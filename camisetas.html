@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solicitação de Camiseta Oficial — XXI SGM 2027 | Paróquia São Judas Tadeu</title>
+  <link rel="stylesheet" href="./css/formularios.css?v=1" />
+</head>
+<body>
+  <div id="barraDemo" class="aviso-demo oculto">
+    🧪 <strong>Modo Local Ativo:</strong> os pedidos enviados aqui já aparecem automaticamente no Painel da ED neste computador (conecte a Planilha Google no <code>config-portal.js</code> quando for enviar no WhatsApp).
+  </div>
+
+  <header class="cabecalho-form">
+    <div class="logo-circulo">
+      <img src="./assets/imagens/logo-bom-pastor.jpg" alt="Bom Pastor — Segue-me" />
+    </div>
+    <span class="selo-topo">PARÓQUIA SÃO JUDAS TADEU • TAGUATINGA</span>
+    <h1>Solicitação da Camiseta Oficial — XXI SGM</h1>
+    <p>Padroeira: <strong>Nossa Senhora Aparecida</strong> • Modelo Oficial Escolhido pela ED (Tecido 100% Poliéster)</p>
+  </header>
+
+  <main class="conteiner-form">
+    <!-- TELA DE COMPROVANTE APÓS ENVIAR PEDIDO -->
+    <section id="telaSucessoPedido" class="cartao-form oculto">
+      <div class="comprovante-sucesso">
+        <div style="font-size:2.8rem;">👕✅</div>
+        <h2>Solicitação Registrada com Sucesso!</h2>
+        <p id="resumoComprovanteTexto" style="margin-bottom:16px;color:var(--texto-suave);"></p>
+        <div id="detalhesComprovantePedido" style="background:var(--sgm-fundo);border:1px solid var(--borda);border-radius:12px;padding:14px;text-align:left;margin-bottom:18px;font-size:0.9rem;"></div>
+        <button type="button" class="botao-enviar" onclick="window.location.reload()">
+          ➕ Fazer Outra Solicitação
+        </button>
+      </div>
+    </section>
+
+    <!-- FORMULÁRIO DE SOLICITAÇÃO -->
+    <section id="blocoFormularioPedido" class="cartao-form">
+      <!-- Fotos das 2 cores do Modelo 6 vencedor (toque para ampliar) -->
+      <div class="vitrine-camiseta-oficial">
+        <div class="item-vitrine" onclick="ampliarFoto('./assets/imagens/camiseta-oficial-branca.jpg')">
+          <span class="titulo-cor">Cor 1: Branca (Estampa Azul-Marinho) • 🔍 Ampliar</span>
+          <img src="./assets/imagens/camiseta-oficial-branca.jpg" alt="Camiseta Oficial Branca Frente e Costas" />
+        </div>
+        <div class="item-vitrine" onclick="ampliarFoto('./assets/imagens/camiseta-oficial-marinho.jpg')">
+          <span class="titulo-cor">Cor 2: Azul-Marinho (Estampa Branca) • 🔍 Ampliar</span>
+          <img src="./assets/imagens/camiseta-oficial-marinho.jpg" alt="Camiseta Oficial Azul-Marinho Frente e Costas" />
+        </div>
+      </div>
+
+      <!-- Tabela transparente de valores e promoção -->
+      <div class="tabela-precos-banner">
+        <h3>💰 Valores Oficiais & Promoção (2 ou + Camisetas no mesmo pedido!)</h3>
+        <div class="grade-precos-rapida">
+          <div class="bloco-preco-info">
+            <strong>1 Camiseta:</strong><br />
+            • PIX ou Dinheiro: <strong>R$ 35,00</strong><br />
+            • Cartão de Crédito: <strong>R$ 40,00</strong>
+          </div>
+          <div class="bloco-preco-info" style="border-color:var(--sgm-dourado);background:#FFFDF5;">
+            <strong>🎁 2 ou + Camisetas juntas:</strong><br />
+            • PIX ou Dinheiro: <strong>R$ 30,00 cada</strong><br />
+            • Cartão de Crédito: <strong>R$ 35,00 cada</strong>
+          </div>
+        </div>
+      </div>
+
+      <form id="formCamiseta">
+        <div class="campo">
+          <label for="selectEquipe">Sua Equipe de Trabalho no XXI Encontro *</label>
+          <select id="selectEquipe" required></select>
+        </div>
+
+        <div class="grade-2-colunas">
+          <div class="campo">
+            <label for="inputNome">Seu Nome Completo *</label>
+            <input type="text" id="inputNome" required minlength="3" placeholder="Ex.: Mariana Souza" />
+          </div>
+          <div class="campo">
+            <label for="inputTelefone">Seu WhatsApp (com DDD) *</label>
+            <input type="tel" id="inputTelefone" required minlength="8" placeholder="Ex.: (61) 99999-0000" />
+          </div>
+        </div>
+
+        <!-- Lista dinâmica de camisetas do pedido (permite tamanhos e cores diferentes!) -->
+        <div style="margin:6px 0 8px;">
+          <label style="font-size:0.9rem;font-weight:800;color:var(--sgm-marrom-escuro);">
+            👕 Escolha a Cor, Modelagem e Tamanho de cada camiseta:
+          </label>
+        </div>
+        <div id="listaPecasContainer"></div>
+
+        <button type="button" id="btnAddPeca" class="botao-adicionar-peca">
+          ➕ Adicionar +1 Camiseta neste Pedido (Ativar Desconto de 2+ peças!)
+        </button>
+
+        <div class="campo">
+          <label for="selectPagamento">Forma de Pagamento *</label>
+          <select id="selectPagamento" required>
+            <option value="PIX">PIX (R$ 35 avulsa | R$ 30 cada pedindo 2+)</option>
+            <option value="Dinheiro">Dinheiro (R$ 35 avulsa | R$ 30 cada pedindo 2+)</option>
+            <option value="Cartão de Crédito">Cartão de Crédito (R$ 40 avulsa | R$ 35 cada pedindo 2+)</option>
+          </select>
+        </div>
+
+        <!-- Resumo financeiro calculado automaticamente -->
+        <div class="resumo-total-pedido">
+          <div>
+            <div id="resumoQtdTexto" style="font-weight:700;font-size:0.95rem;">1 camiseta selecionada</div>
+            <div id="resumoUnitarioTexto" style="font-size:0.82rem;color:var(--sgm-bege);">Valor unitário: R$ 35,00</div>
+            <span id="seloPromocao" class="selo-desconto oculto">🎉 Promoção 2+ peças aplicada!</span>
+          </div>
+          <div style="text-align:right;">
+            <span style="font-size:0.76rem;display:block;color:var(--sgm-bege);">Total a Pagar</span>
+            <strong id="valorTotalDisplay" class="valor-grande">R$ 35,00</strong>
+          </div>
+        </div>
+
+        <div id="caixaErroCamiseta" class="caixa-erro oculto"></div>
+
+        <button type="submit" id="btnEnviarCamiseta" class="botao-enviar">
+          ✅ Enviar Minha Solicitação de Camiseta
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <!-- Modal simples de zoom -->
+  <div id="modalFoto" class="modal-zoom oculto" onclick="this.classList.add('oculto')">
+    <img id="imgAmpliada" src="" alt="Camiseta Ampliada" />
+  </div>
+
+  <script src="./js/config-portal.js?v=1"></script>
+  <script>
+    // Lista das peças que a pessoa está pedindo neste mesmo formulário
+    let pecasDoPedido = [
+      { cor: CONFIG_SGM.CAMISETA_OFICIAL.cores[0], modelagem: "Tradicional (Unissex)", tamanho: "M" }
+    ];
+
+    function ampliarFoto(src) {
+      document.getElementById("imgAmpliada").src = src;
+      document.getElementById("modalFoto").classList.remove("oculto");
+    }
+
+    function iniciarFormularioCamisetas() {
+      const temApi = (CONFIG_SGM.URL_API_PLANILHA || "").trim().startsWith("https://script.google.com/");
+      if (!temApi) {
+        document.getElementById("barraDemo").classList.remove("oculto");
+      }
+
+      // Preenche lista de Equipes de Trabalho
+      const selEquipe = document.getElementById("selectEquipe");
+      selEquipe.innerHTML = `<option value="">Selecione sua equipe...</option>` +
+        CONFIG_SGM.EQUIPES_TRABALHO.map((eq) => `<option value="${CONFIG_SGM.escaparHtml(eq)}">${CONFIG_SGM.escaparHtml(eq)}</option>`).join("");
+
+      document.getElementById("btnAddPeca").addEventListener("click", () => {
+        pecasDoPedido.push({
+          cor: CONFIG_SGM.CAMISETA_OFICIAL.cores[1],
+          modelagem: "Tradicional (Unissex)",
+          tamanho: "M"
+        });
+        desenharPecas();
+      });
+
+      document.getElementById("selectPagamento").addEventListener("change", atualizarResumoValores);
+      document.getElementById("formCamiseta").addEventListener("submit", enviarSolicitacaoCamiseta);
+
+      desenharPecas();
+    }
+
+    function desenharPecas() {
+      const container = document.getElementById("listaPecasContainer");
+      container.innerHTML = pecasDoPedido.map((peca, idx) => {
+        const tamanhosDisponiveis = CONFIG_SGM.CAMISETA_OFICIAL.modelagens[peca.modelagem] || ["P", "M", "G", "GG"];
+        if (!tamanhosDisponiveis.includes(peca.tamanho)) {
+          peca.tamanho = tamanhosDisponiveis[1] || tamanhosDisponiveis[0];
+        }
+
+        return `
+          <div class="peca-camiseta-card">
+            <div class="peca-topo">
+              <strong>👕 Camiseta #${idx + 1}</strong>
+              ${pecasDoPedido.length > 1
+                ? `<button type="button" class="botao-remover-peca" onclick="removerPeca(${idx})">✕ Remover</button>`
+                : ""}
+            </div>
+            <div class="grade-2-colunas" style="margin-bottom:8px;">
+              <div class="campo" style="margin-bottom:0;">
+                <label>Cor *</label>
+                <select onchange="atualizarCampoPeca(${idx}, 'cor', this.value)">
+                  ${CONFIG_SGM.CAMISETA_OFICIAL.cores.map((c) => `
+                    <option value="${CONFIG_SGM.escaparHtml(c)}" ${peca.cor === c ? "selected" : ""}>${CONFIG_SGM.escaparHtml(c)}</option>
+                  `).join("")}
+                </select>
+              </div>
+              <div class="campo" style="margin-bottom:0;">
+                <label>Modelagem *</label>
+                <select onchange="atualizarCampoPeca(${idx}, 'modelagem', this.value)">
+                  ${Object.keys(CONFIG_SGM.CAMISETA_OFICIAL.modelagens).map((mod) => `
+                    <option value="${CONFIG_SGM.escaparHtml(mod)}" ${peca.modelagem === mod ? "selected" : ""}>${CONFIG_SGM.escaparHtml(mod)}</option>
+                  `).join("")}
+                </select>
+              </div>
+            </div>
+            <div class="campo" style="margin-bottom:0;">
+              <label>Tamanho *</label>
+              <select onchange="atualizarCampoPeca(${idx}, 'tamanho', this.value)">
+                ${tamanhosDisponiveis.map((t) => `
+                  <option value="${t}" ${peca.tamanho === t ? "selected" : ""}>Tamanho ${t}</option>
+                `).join("")}
+              </select>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      atualizarResumoValores();
+    }
+
+    function atualizarCampoPeca(indice, campo, valor) {
+      pecasDoPedido[indice][campo] = valor;
+      if (campo === "modelagem") {
+        desenharPecas();
+      } else {
+        atualizarResumoValores();
+      }
+    }
+
+    function removerPeca(indice) {
+      if (pecasDoPedido.length <= 1) return;
+      pecasDoPedido.splice(indice, 1);
+      desenharPecas();
+    }
+
+    function atualizarResumoValores() {
+      const forma = document.getElementById("selectPagamento").value;
+      const calc = CONFIG_SGM.calcularValorPedidoCamisetas(pecasDoPedido.length, forma);
+
+      document.getElementById("resumoQtdTexto").textContent =
+        `${pecasDoPedido.length} camiseta(s) • Pagamento: ${forma}`;
+      document.getElementById("resumoUnitarioTexto").textContent =
+        `Valor por peça: ${CONFIG_SGM.moeda(calc.unitario)}`;
+      document.getElementById("valorTotalDisplay").textContent = CONFIG_SGM.moeda(calc.total);
+      document.getElementById("seloPromocao").classList.toggle("oculto", !calc.promocaoAtiva);
+    }
+
+    async function enviarSolicitacaoCamiseta(e) {
+      e.preventDefault();
+      const caixaErro = document.getElementById("caixaErroCamiseta");
+      caixaErro.classList.add("oculto");
+
+      const equipe = document.getElementById("selectEquipe").value;
+      const nome = document.getElementById("inputNome").value.trim();
+      const telefone = document.getElementById("inputTelefone").value.trim();
+      const formaPagamento = document.getElementById("selectPagamento").value;
+      const calc = CONFIG_SGM.calcularValorPedidoCamisetas(pecasDoPedido.length, formaPagamento);
+
+      if (!equipe || !nome) {
+        caixaErro.textContent = "Preencha sua Equipe de Trabalho e seu Nome.";
+        caixaErro.classList.remove("oculto");
+        return;
+      }
+
+      const btn = document.getElementById("btnEnviarCamiseta");
+      btn.disabled = true;
+      btn.textContent = "⏳ Enviando solicitação...";
+
+      // Monta um pacote único do pedido (com a lista de peças e valores calculados)
+      const payload = {
+        acao: "solicitar_camiseta",
+        pedidoGrupoId: "ped-" + Date.now(),
+        equipe,
+        nome,
+        telefone,
+        formaPagamento,
+        qtdPecas: pecasDoPedido.length,
+        valorUnitario: calc.unitario,
+        valorTotal: calc.total,
+        pecas: pecasDoPedido
+      };
+
+      try {
+        const urlApi = (CONFIG_SGM.URL_API_PLANILHA || "").trim();
+        if (urlApi.startsWith("https://script.google.com/")) {
+          const resp = await fetch(urlApi, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          const res = await resp.json();
+          if (!res.ok) throw new Error(res.mensagem || "Erro ao registrar pedido.");
+        } else {
+          // Salva no armazenamento local compartilhado para teste imediato com o Painel da ED!
+          const salvos = JSON.parse(localStorage.getItem("sgm2027_ed_pedidos_camisetas_local") || "[]");
+          pecasDoPedido.forEach((p, idx) => {
+            salvos.unshift({
+              id: `${payload.pedidoGrupoId}-${idx + 1}`,
+              pedidoGrupoId: payload.pedidoGrupoId,
+              dataHora: new Date().toLocaleString("pt-BR"),
+              equipe,
+              nome,
+              telefone,
+              cor: p.cor.startsWith("Branca") ? "Branca" : "Azul-Marinho",
+              modelagem: p.modelagem.startsWith("Baby") ? "Baby Look" : "Tradicional",
+              tamanho: p.tamanho,
+              formaPagamento,
+              valorUnitario: calc.unitario,
+              pedidoMalharia: false,
+              pago: false,
+              entregue: false
+            });
+          });
+          localStorage.setItem("sgm2027_ed_pedidos_camisetas_local", JSON.stringify(salvos));
+        }
+
+        // Mostra comprovante claro para a pessoa tirar print se quiser
+        document.getElementById("blocoFormularioPedido").classList.add("oculto");
+        document.getElementById("resumoComprovanteTexto").textContent =
+          `Obrigado, ${nome} (${equipe})! Sua solicitação foi encaminhada para a Pasta de Finanças.`;
+        document.getElementById("detalhesComprovantePedido").innerHTML = `
+          <div><strong>Equipe:</strong> ${CONFIG_SGM.escaparHtml(equipe)}</div>
+          <div><strong>Pagamento escolhido:</strong> ${CONFIG_SGM.escaparHtml(formaPagamento)}</div>
+          <div style="margin:8px 0;"><strong>Peças solicitadas (${pecasDoPedido.length}):</strong>
+            <ul style="margin-left:18px;margin-top:4px;">
+              ${pecasDoPedido.map((p) => `<li>${CONFIG_SGM.escaparHtml(p.cor)} • ${CONFIG_SGM.escaparHtml(p.modelagem)} • Tam. <strong>${CONFIG_SGM.escaparHtml(p.tamanho)}</strong> (${CONFIG_SGM.moeda(calc.unitario)})</li>`).join("")}
+            </ul>
+          </div>
+          <div style="font-size:1.05rem;color:var(--sgm-marrom-escuro);"><strong>Total do Pedido: ${CONFIG_SGM.moeda(calc.total)}</strong></div>
+        `;
+        document.getElementById("telaSucessoPedido").classList.remove("oculto");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch (erro) {
+        caixaErro.textContent = "Falha ao enviar: " + erro.message;
+        caixaErro.classList.remove("oculto");
+        btn.disabled = false;
+        btn.textContent = "✅ Enviar Minha Solicitação de Camiseta";
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", iniciarFormularioCamisetas);
+  </script>
+</body>
+</html>

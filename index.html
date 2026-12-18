@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Equipe Dirigente — XXI SGM 2027 | Paróquia São Judas Tadeu</title>
+  <link rel="stylesheet" href="./css/painel-ed.css?v=1" />
+</head>
+<body>
+  <!-- =====================================================================
+       TELA DE LOGIN COM SENHA DA EQUIPE DIRIGENTE (PROTEÇÃO DE SIGILO DNS)
+       ===================================================================== -->
+  <div id="telaLoginED" class="tela-login">
+    <div class="cartao-login">
+      <div class="login-logo">
+        <img src="./assets/imagens/logo-bom-pastor.jpg" alt="Bom Pastor — Segue-me" />
+      </div>
+      <span class="etiqueta-dourada">ACESSO RESTRITO • EQUIPE DIRIGENTE</span>
+      <h1>XXI Encontro do Segue-me</h1>
+      <p class="login-sub">Paróquia São Judas Tadeu - Taguatinga • 2027</p>
+
+      <form id="formLoginED" class="form-login">
+        <label for="inputSenhaED">Senha da Equipe Dirigente</label>
+        <input
+          type="password"
+          id="inputSenhaED"
+          required
+          placeholder="Digite a senha de acesso da ED..."
+        />
+        <div id="erroLoginED" class="erro-login oculto"></div>
+        <button type="submit" id="btnEntrarED" class="botao botao-dourado largura-total">
+          🔒 Entrar no Portal da ED
+        </button>
+      </form>
+
+      <div class="atalhos-publicos-login">
+        <span>Links públicos para divulgação (não exigem senha):</span>
+        <div>
+          <a href="./camisetas.html" target="_blank">👕 Formulário de Camisetas</a>
+          <span>•</span>
+          <a href="./pre-inscricao.html" target="_blank">📝 Formulário de Pré-Inscrição</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       ESTRUTURA DO PORTAL DA EQUIPE DIRIGENTE (TODAS AS PASTAS + SUBMÓDULOS)
+       ===================================================================== -->
+  <div id="portalAplicacao" class="layout-ed oculto">
+    <!-- MENU LATERAL ESQUERDO: PASTAS DA ED E SUBMÓDULOS -->
+    <aside class="sidebar-ed" id="sidebarED">
+      <div class="marca-ed">
+        <div class="marca-logo">
+          <img src="./assets/imagens/logo-bom-pastor.jpg" alt="Bom Pastor" />
+        </div>
+        <div>
+          <span class="badge-ano">SGM 2027 • ED</span>
+          <h2>XXI Segue-me</h2>
+          <p>Paróquia São Judas Tadeu</p>
+        </div>
+      </div>
+
+      <nav class="nav-pastas" aria-label="Módulos das Pastas da ED">
+        <!-- 1. PÁGINA PRINCIPAL / INTRODUÇÃO E CALENDÁRIO -->
+        <div class="grupo-pasta">
+          <button type="button" class="titulo-pasta ativo" data-pasta="inicio" onclick="selecionarSubmodulo('inicio_sgm')">
+            <span>🏠 Início & Movimento SGM</span>
+          </button>
+          <div class="lista-submodulos">
+            <button type="button" class="item-submodulo ativo" data-sub="inicio_sgm" onclick="selecionarSubmodulo('inicio_sgm')">
+              ✨ Apresentação & XXI Encontro
+            </button>
+            <button type="button" class="item-submodulo" data-sub="inicio_calendario" onclick="selecionarSubmodulo('inicio_calendario')">
+              📅 Calendário Oficial 2027
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. PASTA DE FINANÇAS -->
+        <div class="grupo-pasta">
+          <button type="button" class="titulo-pasta" data-pasta="financas" onclick="selecionarSubmodulo('fin_camisetas')">
+            <span>💰 Pasta de Finanças</span>
+          </button>
+          <div class="lista-submodulos">
+            <button type="button" class="item-submodulo" data-sub="fin_camisetas" onclick="selecionarSubmodulo('fin_camisetas')">
+              👕 Solicitações de Camisetas
+              <span class="contador-pill" id="badgeMenuCamisetas">0</span>
+            </button>
+            <button type="button" class="item-submodulo" data-sub="fin_eventos" onclick="selecionarSubmodulo('fin_eventos')">
+              📈 Eventos para Lucrar
+            </button>
+            <button type="button" class="item-submodulo" data-sub="fin_caixa" onclick="selecionarSubmodulo('fin_caixa')">
+              🏦 Caixa & Orçamento
+            </button>
+            <button type="button" class="item-submodulo" data-sub="fin_escola" onclick="selecionarSubmodulo('fin_escola')">
+              🏫 Escola do Encontro
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. PASTA DE FICHAS -->
+        <div class="grupo-pasta">
+          <button type="button" class="titulo-pasta" data-pasta="fichas" onclick="selecionarSubmodulo('fic_pre_inscricao')">
+            <span>📋 Pasta de Fichas</span>
+          </button>
+          <div class="lista-submodulos">
+            <button type="button" class="item-submodulo" data-sub="fic_pre_inscricao" onclick="selecionarSubmodulo('fic_pre_inscricao')">
+              📝 Pré-Inscrições Recebidas
+              <span class="contador-pill" id="badgeMenuFichas">0</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4. PASTA DE MONTAGEM (ESTRUTURA PRONTA PARA O FUTURO) -->
+        <div class="grupo-pasta">
+          <button type="button" class="titulo-pasta" data-pasta="montagem" onclick="selecionarSubmodulo('pasta_montagem')">
+            <span>🛠️ Pasta de Montagem</span>
+          </button>
+        </div>
+
+        <!-- 5. PASTA DE PALESTRAS (ESTRUTURA PRONTA PARA O FUTURO) -->
+        <div class="grupo-pasta">
+          <button type="button" class="titulo-pasta" data-pasta="palestras" onclick="selecionarSubmodulo('pasta_palestras')">
+            <span>🎤 Pasta de Palestras</span>
+          </button>
+        </div>
+
+        <!-- 6. PASTA DE PÓS-ENCONTRO (ESTRUTURA PRONTA PARA O FUTURO) -->
+        <div class="grupo-pasta">
+          <button type="button" class="titulo-pasta" data-pasta="pos_encontro" onclick="selecionarSubmodulo('pasta_pos_encontro')">
+            <span>🌱 Pasta de Pós-Encontro</span>
+          </button>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL À DIREITA -->
+    <div class="area-direita">
+      <header class="barra-topo-ed">
+        <div class="topo-esquerda">
+          <button type="button" id="btnMenuMobile" class="botao botao-contorno botao-pequeno menu-hamburguer">☰ Pastas</button>
+          <div>
+            <h1 id="tituloSubmoduloAtual">Apresentação do Segue-me & XXI Encontro</h1>
+            <span id="statusSincronizacao" class="status-sinc">✓ Dados sincronizados</span>
+          </div>
+        </div>
+
+        <div class="topo-botoes">
+          <button type="button" id="btnSincronizarAgora" class="botao botao-secundario botao-pequeno" title="Buscar novos pedidos de camisetas e pré-inscrições na nuvem">
+            🔄 Atualizar Dados
+          </button>
+          <button type="button" id="btnModoSigiloED" class="botao botao-contorno botao-pequeno">
+            👁️ Sigilo: Desligado
+          </button>
+          <button type="button" id="btnSairED" class="botao botao-contorno botao-pequeno">
+            🚪 Sair
+          </button>
+        </div>
+      </header>
+
+      <main id="conteudoPortalED" class="conteudo-ed"></main>
+    </div>
+  </div>
+
+  <!-- MODAL REUTILIZÁVEL -->
+  <div id="modalFundoED" class="modal-fundo oculto" role="dialog" aria-modal="true">
+    <div class="modal-caixa">
+      <div class="modal-topo">
+        <h3 id="modalTituloED">Detalhes</h3>
+        <button type="button" id="btnFecharModalED" class="botao-fechar">✕</button>
+      </div>
+      <div id="modalCorpoED" class="modal-corpo"></div>
+    </div>
+  </div>
+
+  <!-- AVISO FLUTUANTE -->
+  <div id="toastED" class="toast-ed oculto"></div>
+
+  <script src="./js/config-portal.js?v=1"></script>
+  <script src="./js/painel-ed.js?v=1"></script>
+</body>
+</html>

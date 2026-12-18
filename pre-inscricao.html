@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pré-Inscrição de Jovens — XXI Encontro Segue-me 2027 | Paróquia São Judas Tadeu</title>
+  <link rel="stylesheet" href="./css/formularios.css?v=1" />
+</head>
+<body>
+  <div id="barraDemoFichas" class="aviso-demo oculto">
+    🧪 <strong>Modo Local Ativo:</strong> as pré-inscrições enviadas aqui já aparecem automaticamente no módulo da <strong>Pasta de Fichas</strong> neste computador.
+  </div>
+
+  <header class="cabecalho-form">
+    <div class="logo-circulo">
+      <img src="./assets/imagens/logo-bom-pastor.jpg" alt="Bom Pastor — Segue-me" />
+    </div>
+    <span class="selo-topo">ARQUIDIOCESE DE BRASÍLIA • PARÓQUIA SÃO JUDAS TADEU (TAGUATINGA)</span>
+    <h1>Pré-Inscrição — XXI Encontro do Segue-me</h1>
+    <p>
+      Deixe seus dados básicos abaixo para que a nossa <strong>Equipe de Fichas</strong>
+      entre em contato com você para o preenchimento da <strong>Ficha Oficial de Inscrição</strong>!
+    </p>
+  </header>
+
+  <main class="conteiner-form">
+    <!-- TELA DE CONFIRMAÇÃO APÓS ENVIAR PRÉ-INSCRIÇÃO -->
+    <section id="telaSucessoFicha" class="cartao-form oculto">
+      <div class="comprovante-sucesso">
+        <div style="font-size:2.8rem;">🙏✨</div>
+        <h2>Pré-Inscrição Recebida!</h2>
+        <p id="msgSucessoFicha" style="margin:10px 0 16px;color:var(--texto-suave);"></p>
+        <div style="background:var(--sgm-bege);border-radius:12px;padding:14px;color:var(--sgm-marrom-escuro);font-size:0.9rem;margin-bottom:16px;">
+          <strong>📌 Importante:</strong> Esta pré-inscrição é o primeiro passo de contato. A nossa <strong>Equipe de Fichas</strong> chamará você pelo telefone/WhatsApp informado para realizar a inscrição oficial conforme as orientações da Paróquia São Judas Tadeu.
+        </div>
+        <button type="button" class="botao-enviar" onclick="window.location.reload()">
+          Enviar Outra Pré-Inscrição
+        </button>
+      </div>
+    </section>
+
+    <!-- FORMULÁRIO DE PRÉ-INSCRIÇÃO (PASTA DE FICHAS) -->
+    <section id="blocoFormFicha" class="cartao-form">
+      <div style="background:#FFFDF7;border:1px solid var(--sgm-dourado);border-radius:12px;padding:12px 14px;margin-bottom:18px;font-size:0.86rem;color:var(--sgm-marrom-escuro);">
+        🙏 <strong>Movimento Segue-me • 2027:</strong> Preencha com atenção seu nome, idade, WhatsApp e a paróquia que você frequenta. Seus dados são tratados com total cuidado e sigilo pela Equipe Dirigente.
+      </div>
+
+      <form id="formPreInscricao">
+        <div class="campo">
+          <label for="fichaNome">Nome Completo do(a) Jovem *</label>
+          <input type="text" id="fichaNome" required minlength="4" placeholder="Ex.: Lucas Gabriel Ferreira" />
+        </div>
+
+        <div class="grade-2-colunas">
+          <div class="campo">
+            <label for="fichaNascimento">Data de Nascimento *</label>
+            <input type="date" id="fichaNascimento" required />
+            <small id="exibicaoIdadeCalculada" style="font-size:0.78rem;color:var(--sgm-marrom);font-weight:700;"></small>
+          </div>
+          <div class="campo">
+            <label for="fichaTelefone">Telefone / WhatsApp (com DDD) *</label>
+            <input type="tel" id="fichaTelefone" required minlength="8" placeholder="Ex.: (61) 99999-0000" />
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="fichaParoquia">Paróquia que frequenta *</label>
+          <input type="text" id="fichaParoquia" required minlength="3" placeholder="Ex.: Paróquia São Judas Tadeu - Taguatinga" />
+          <div>
+            <button type="button" class="chip-sugestao" onclick="document.getElementById('fichaParoquia').value='Paróquia São Judas Tadeu - Taguatinga'">
+              ⛪ Toque para preencher: Paróquia São Judas Tadeu - Taguatinga
+            </button>
+          </div>
+        </div>
+
+        <div id="caixaErroFicha" class="caixa-erro oculto"></div>
+
+        <button type="submit" id="btnEnviarFicha" class="botao-enviar">
+          📩 Enviar Pré-Inscrição para a Equipe de Fichas
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <script src="./js/config-portal.js?v=1"></script>
+  <script>
+    function iniciarPreInscricao() {
+      const temApi = (CONFIG_SGM.URL_API_PLANILHA || "").trim().startsWith("https://script.google.com/");
+      if (!temApi) {
+        document.getElementById("barraDemoFichas").classList.remove("oculto");
+      }
+
+      const campoNasc = document.getElementById("fichaNascimento");
+      campoNasc.addEventListener("change", () => {
+        const idade = CONFIG_SGM.calcularIdade(campoNasc.value);
+        document.getElementById("exibicaoIdadeCalculada").textContent =
+          idade !== "" ? `✓ Idade atual: ${idade} anos` : "";
+      });
+
+      document.getElementById("formPreInscricao").addEventListener("submit", enviarPreInscricao);
+    }
+
+    async function enviarPreInscricao(e) {
+      e.preventDefault();
+      const caixaErro = document.getElementById("caixaErroFicha");
+      caixaErro.classList.add("oculto");
+
+      const nome = document.getElementById("fichaNome").value.trim();
+      const dataNascimento = document.getElementById("fichaNascimento").value;
+      const idade = CONFIG_SGM.calcularIdade(dataNascimento);
+      const telefone = document.getElementById("fichaTelefone").value.trim();
+      const paroquia = document.getElementById("fichaParoquia").value.trim();
+
+      if (!nome || !dataNascimento || !telefone || !paroquia) {
+        caixaErro.textContent = "Por favor, preencha todos os campos obrigatórios.";
+        caixaErro.classList.remove("oculto");
+        return;
+      }
+
+      const btn = document.getElementById("btnEnviarFicha");
+      btn.disabled = true;
+      btn.textContent = "⏳ Enviando pré-inscrição...";
+
+      const payload = {
+        acao: "registrar_pre_inscricao",
+        id: "pre-" + Date.now(),
+        nome,
+        dataNascimento,
+        idade,
+        telefone,
+        paroquia
+      };
+
+      try {
+        const urlApi = (CONFIG_SGM.URL_API_PLANILHA || "").trim();
+        if (urlApi.startsWith("https://script.google.com/")) {
+          const resp = await fetch(urlApi, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          const res = await resp.json();
+          if (!res.ok) throw new Error(res.mensagem || "Erro ao salvar pré-inscrição.");
+        } else {
+          const salvos = JSON.parse(localStorage.getItem("sgm2027_ed_pre_inscricoes_local") || "[]");
+          salvos.unshift({
+            ...payload,
+            dataHora: new Date().toLocaleString("pt-BR"),
+            statusContato: "aguardando_contato",
+            observacoes: ""
+          });
+          localStorage.setItem("sgm2027_ed_pre_inscricoes_local", JSON.stringify(salvos));
+        }
+
+        document.getElementById("blocoFormFicha").classList.add("oculto");
+        document.getElementById("msgSucessoFicha").textContent =
+          `Obrigado, ${nome}! Seus dados já foram encaminhados para a Pasta de Fichas do XXI SGM.`;
+        document.getElementById("telaSucessoFicha").classList.remove("oculto");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch (erro) {
+        caixaErro.textContent = "Falha ao enviar: " + erro.message;
+        caixaErro.classList.remove("oculto");
+        btn.disabled = false;
+        btn.textContent = "📩 Enviar Pré-Inscrição para a Equipe de Fichas";
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", iniciarPreInscricao);
+  </script>
+</body>
+</html>

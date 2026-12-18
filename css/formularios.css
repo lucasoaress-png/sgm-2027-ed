@@ -1,0 +1,378 @@
+/* ==========================================================================
+   ESTILOS DOS FORMULÁRIOS PÚBLICOS (CAMISETAS & PRÉ-INSCRIÇÃO FICHAS)
+   Identidade Oficial Segue-me (#8A4A2A, #FFB819, #F8E9DD) • 100% Responsivo
+   ========================================================================== */
+
+:root {
+  --sgm-marrom: #8A4A2A;
+  --sgm-marrom-escuro: #522813;
+  --sgm-dourado: #FFB819;
+  --sgm-dourado-escuro: #D99705;
+  --sgm-bege: #F8E9DD;
+  --sgm-fundo: #FCF8F4;
+  --mariano-azul: #162B4D;
+  --branco: #FFFFFF;
+  --texto: #1E1B18;
+  --texto-suave: #63554D;
+  --borda: #E6D3C4;
+  --sucesso: #1E7A4C;
+  --erro: #B91C1C;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--sgm-fundo);
+  color: var(--texto);
+  line-height: 1.55;
+  padding-bottom: 48px;
+}
+
+.oculto {
+  display: none !important;
+}
+
+.aviso-demo {
+  background: #FEF3C7;
+  color: #78350F;
+  border-bottom: 2px solid var(--sgm-dourado);
+  padding: 9px 14px;
+  text-align: center;
+  font-size: 0.82rem;
+}
+
+.cabecalho-form {
+  background: radial-gradient(circle at top, #7E4122 0%, var(--sgm-marrom-escuro) 75%);
+  color: var(--branco);
+  text-align: center;
+  padding: 32px 16px 38px;
+  border-bottom: 5px solid var(--sgm-dourado);
+}
+
+.logo-circulo {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  border: 3px solid var(--sgm-dourado);
+  background: var(--sgm-bege);
+  overflow: hidden;
+  margin: 0 auto 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+}
+
+.logo-circulo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.selo-topo {
+  display: inline-block;
+  background: rgba(255, 184, 25, 0.18);
+  border: 1px solid rgba(255, 184, 25, 0.55);
+  color: #FFE6A6;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 4px 12px;
+  border-radius: 99px;
+  margin-bottom: 10px;
+}
+
+.cabecalho-form h1 {
+  font-size: clamp(1.45rem, 4vw, 2rem);
+  line-height: 1.2;
+  margin-bottom: 6px;
+}
+
+.cabecalho-form p {
+  max-width: 620px;
+  margin: 0 auto;
+  color: var(--sgm-bege);
+  font-size: 0.94rem;
+}
+
+.conteiner-form {
+  max-width: 760px;
+  margin: -18px auto 0;
+  padding: 0 14px;
+}
+
+.cartao-form {
+  background: var(--branco);
+  border: 1.5px solid var(--borda);
+  border-radius: 18px;
+  padding: 24px 22px;
+  box-shadow: 0 10px 28px rgba(82, 40, 19, 0.08);
+  margin-bottom: 20px;
+}
+
+.vitrine-camiseta-oficial {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 620px) {
+  .vitrine-camiseta-oficial {
+    grid-template-columns: 1fr;
+  }
+  .cartao-form {
+    padding: 18px 15px;
+  }
+}
+
+.item-vitrine {
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--mariano-azul);
+  cursor: pointer;
+  position: relative;
+}
+
+.item-vitrine span.titulo-cor {
+  display: block;
+  background: var(--sgm-bege);
+  color: var(--sgm-marrom-escuro);
+  font-size: 0.79rem;
+  font-weight: 700;
+  text-align: center;
+  padding: 6px 8px;
+}
+
+.item-vitrine img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  display: block;
+}
+
+.tabela-precos-banner {
+  background: linear-gradient(135deg, #FFFDF6 0%, #FEF3C7 100%);
+  border: 1.5px solid var(--sgm-dourado);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+}
+
+.tabela-precos-banner h3 {
+  font-size: 0.95rem;
+  color: var(--sgm-marrom-escuro);
+  margin-bottom: 6px;
+}
+
+.grade-precos-rapida {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.bloco-preco-info {
+  background: var(--branco);
+  border-radius: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--borda);
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 15px;
+}
+
+.campo label {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--sgm-marrom-escuro);
+}
+
+.campo input,
+.campo select,
+.campo textarea {
+  padding: 12px 13px;
+  font-size: 1rem; /* 16px evita zoom indesejado no iPhone */
+  border: 1.5px solid var(--borda);
+  border-radius: 10px;
+  font-family: inherit;
+  background: var(--branco);
+}
+
+.campo input:focus,
+.campo select:focus {
+  outline: none;
+  border-color: var(--sgm-marrom);
+  box-shadow: 0 0 0 3px rgba(255, 184, 25, 0.28);
+}
+
+.grade-2-colunas {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+@media (max-width: 560px) {
+  .grade-2-colunas {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Cartão de cada peça de camiseta adicionada ao pedido */
+.peca-camiseta-card {
+  background: var(--sgm-fundo);
+  border: 1.5px solid var(--borda);
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+
+.peca-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.peca-topo strong {
+  color: var(--sgm-marrom-escuro);
+  font-size: 0.92rem;
+}
+
+.botao-remover-peca {
+  background: #FEE2E2;
+  color: var(--erro);
+  border: none;
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.botao-adicionar-peca {
+  width: 100%;
+  padding: 11px 14px;
+  border: 2px dashed var(--sgm-marrom);
+  background: #FFFDF9;
+  color: var(--sgm-marrom-escuro);
+  font-weight: 800;
+  font-size: 0.9rem;
+  border-radius: 11px;
+  cursor: pointer;
+  margin-bottom: 18px;
+  transition: background 0.16s ease;
+}
+
+.botao-adicionar-peca:hover {
+  background: var(--sgm-bege);
+}
+
+.resumo-total-pedido {
+  background: var(--sgm-marrom-escuro);
+  color: var(--branco);
+  border-radius: 14px;
+  padding: 16px 18px;
+  margin-bottom: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  border-left: 6px solid var(--sgm-dourado);
+}
+
+.resumo-total-pedido .valor-grande {
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: var(--sgm-dourado);
+}
+
+.selo-desconto {
+  display: inline-block;
+  background: var(--sgm-dourado);
+  color: var(--sgm-marrom-escuro);
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 99px;
+  margin-top: 3px;
+}
+
+.botao-enviar {
+  width: 100%;
+  padding: 15px 20px;
+  border: none;
+  border-radius: 12px;
+  background: var(--sgm-dourado);
+  color: var(--sgm-marrom-escuro);
+  font-size: 1.05rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(255, 184, 25, 0.35);
+}
+
+.botao-enviar:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.caixa-erro {
+  background: #FEE2E2;
+  color: var(--erro);
+  border: 1px solid #FCA5A5;
+  padding: 11px 14px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.comprovante-sucesso {
+  text-align: center;
+  padding: 16px 8px;
+}
+
+.comprovante-sucesso h2 {
+  color: var(--sucesso);
+  margin: 10px 0 8px;
+}
+
+.chip-sugestao {
+  display: inline-block;
+  margin-top: 5px;
+  background: var(--sgm-bege);
+  color: var(--sgm-marrom-escuro);
+  border: 1px solid var(--borda);
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Modal simples para zoom da camiseta */
+.modal-zoom {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  z-index: 100;
+}
+
+.modal-zoom img {
+  max-width: 96vw;
+  max-height: 88vh;
+  border-radius: 12px;
+  background: var(--mariano-azul);
+}
