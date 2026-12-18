@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pré-Inscrição de Jovens — XXI Encontro Segue-me 2027 | Paróquia São Judas Tadeu</title>
-  <link rel="stylesheet" href="./css/formularios.css?v=2" />
+  <link rel="stylesheet" href="./css/formularios.css?v=3" />
 </head>
 <body>
   <div id="barraDemoFichas" class="aviso-demo oculto">
@@ -58,7 +58,7 @@
             <small id="exibicaoIdadeCalculada" style="font-size:0.78rem;color:var(--sgm-marrom);font-weight:700;"></small>
           </div>
 
-          <!-- Campo principal de Telefone / WhatsApp com botão "+" para adicionar outro número -->
+          <!-- Campo principal de Telefone / WhatsApp com botão "+" para adicionar outro logo abaixo na mesma coluna -->
           <div class="campo">
             <label for="fichaTelefone">Telefone / WhatsApp (com DDD) *</label>
             <div class="linha-input-acao">
@@ -71,11 +71,10 @@
                 aria-label="Adicionar mais um Telefone / WhatsApp"
               >+</button>
             </div>
+            <!-- Os campos extras aparecem empilhados aqui mesmo, logo abaixo e do mesmo tamanho! -->
+            <div id="containerTelefonesExtras" style="display:flex;flex-direction:column;gap:8px;"></div>
           </div>
         </div>
-
-        <!-- Container onde aparecem os campos extras de "Telefone / WhatsApp (com DDD) *" ao clicar no "+" -->
-        <div id="containerTelefonesExtras"></div>
 
         <!-- Novo campo obrigatório de Endereço -->
         <div class="campo">
@@ -131,7 +130,7 @@
     }
 
     /**
-     * Insere um novo campo "Telefone / WhatsApp (com DDD) *" com botão "✕" caso queira remover
+     * Insere um novo campo de Telefone / WhatsApp logo abaixo do primeiro (com o mesmo tamanho compacto)
      */
     function adicionarCampoTelefoneExtra() {
       contadorTelefonesExtras++;
@@ -139,12 +138,11 @@
       const idInput = "fichaTelefoneExtra_" + contadorTelefonesExtras;
 
       const div = document.createElement("div");
-      div.className = "campo";
       div.id = idBloco;
+      div.style.marginTop = "4px";
       div.innerHTML = `
-        <label for="${idInput}">Telefone / WhatsApp (com DDD) *</label>
         <div class="linha-input-acao">
-          <input type="tel" id="${idInput}" class="input-telefone-extra" required minlength="8" placeholder="Ex.: (61) 98888-0000" />
+          <input type="tel" id="${idInput}" class="input-telefone-extra" required minlength="8" aria-label="Telefone ou WhatsApp adicional com DDD" placeholder="Ex.: (61) 98888-0000" />
           <button
             type="button"
             class="botao-icone-remover"

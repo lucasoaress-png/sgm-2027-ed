@@ -2199,20 +2199,20 @@ function abrirModalPreInscricaoManual() {
         <label>Nome Completo do(a) Jovem *</label>
         <input type="text" id="manFicNome" required />
       </div>
-      <div class="campo-ed">
+      <div class="campo-ed" style="align-self:start;">
         <label>Data de Nascimento</label>
         <input type="date" id="manFicNasc" />
       </div>
-      <div class="campo-ed">
+      <div class="campo-ed" style="align-self:start;">
         <label>Telefone / WhatsApp (com DDD) *</label>
         <div style="display:flex;gap:6px;">
-          <input type="tel" id="manFicTel" required placeholder="(61) 99999-9999" style="flex:1;" />
-          <button type="button" class="botao botao-dourado botao-pequeno" title="Adicionar outro Telefone / WhatsApp" onclick="document.getElementById('blocoManFicTel2').classList.remove('oculto')">+</button>
+          <input type="tel" id="manFicTel" required placeholder="(61) 99999-9999" style="flex:1;min-width:0;" />
+          <button type="button" class="botao botao-dourado botao-pequeno" title="Adicionar outro Telefone / WhatsApp" onclick="document.getElementById('blocoManFicTel2').classList.remove('oculto');document.getElementById('manFicTel2').focus();">+</button>
         </div>
-      </div>
-      <div id="blocoManFicTel2" class="campo-ed total oculto">
-        <label>Telefone / WhatsApp (com DDD)</label>
-        <input type="tel" id="manFicTel2" placeholder="(61) 98888-8888" />
+        <div id="blocoManFicTel2" class="oculto" style="display:flex;gap:6px;margin-top:6px;">
+          <input type="tel" id="manFicTel2" placeholder="(61) 98888-8888" style="flex:1;min-width:0;" />
+          <button type="button" class="botao botao-perigo-leve botao-pequeno" title="Remover" onclick="document.getElementById('manFicTel2').value='';document.getElementById('blocoManFicTel2').classList.add('oculto');">✕</button>
+        </div>
       </div>
       <div class="campo-ed total">
         <label>Endereço Completo *</label>
