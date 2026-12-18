@@ -11,7 +11,7 @@
 
 const CONFIG_SGM = {
   // Cole aqui a URL "/exec" do Apps Script da Planilha Central do SGM 2027:
-  URL_API_PLANILHA: "",
+  URL_API_PLANILHA: "https://script.google.com/macros/s/AKfycbx8_KgmnC-vW-mBAKzQ7JohiDQRCjNtfrHi60ksay_zIDZTpp1sFa8BLv4na9IrayqP/exec",
 
   ARQUIDIOCESE: "Arquidiocese de Brasília",
   PAROQUIA: "Paróquia São Judas Tadeu • Taguatinga",
